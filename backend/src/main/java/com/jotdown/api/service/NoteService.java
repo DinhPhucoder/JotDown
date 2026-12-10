@@ -10,6 +10,7 @@ import com.jotdown.api.exception.ResourceNotFoundException;
 import com.jotdown.api.exception.ValidationException;
 import com.jotdown.api.mapper.NoteMapper;
 import com.jotdown.api.repository.*;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,6 +36,7 @@ public class NoteService {
     private final PusherService pusherService;
     private final PasswordEncoder passwordEncoder;
     private final NoteMapper noteMapper;
+    private final EntityManager entityManager;
 
     @Transactional(readOnly = true)
     public List<NoteResponse> listNotes(User currentUser) {
@@ -80,7 +82,8 @@ public class NoteService {
             note.setPassword(passwordEncoder.encode(request.getPassword()));
         }
 
-        Note savedNote = noteRepository.save(note);
+        Note savedNote = noteRepository.saveAndFlush(note);
+        entityManager.refresh(savedNote);
 
         if (hasAttachments) {
             for (StoreNoteRequest.AttachmentPayload payload : request.getAttachments()) {
@@ -155,7 +158,8 @@ public class NoteService {
         }
 
         note.setVersion(note.getVersion() + 1);
-        Note updatedNote = noteRepository.save(note);
+        Note updatedNote = noteRepository.saveAndFlush(note);
+        entityManager.refresh(updatedNote);
 
         NoteResponse responseDto = convertToNoteResponse(updatedNote, currentUser.getId(), true);
 
