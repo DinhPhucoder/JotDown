@@ -6,6 +6,8 @@
 
 V7 owns three business routines, the insert/update self-sharing guards, and note_shares automatic timestamp behavior. V1–V3 remain unchanged. Unsigned argument values outside the signed target domain remain an importer acceptance gate; negative native IDs fail explicitly.
 
+V10 is an additive correction to the sharing routine's receiver-email argument boundary. PostgreSQL does not enforce varchar parameter typmods; assigning the email to a local varchar(255) restores the source22001 failure for overlong input before lookup. The isolated source rejected256 characters with1406/22001; the target regression initially returned the missing-email45000 instead. Applied V7 is unchanged, so its existing checksum remains reproducible.
+
 | Source routine | PostgreSQL invocation | Preserved behavior |
 | --- | --- | --- |
 | sp_GetRecipientSharedNotes(receiver) | SELECT * FROM sp_GetRecipientSharedNotes(receiver::bigint) | Seven columns in source order: note_id,title,content,shared_by_name,shared_by_email,permission,shared_at; active share and note; sender metadata; newest first |
