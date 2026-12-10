@@ -1,12 +1,13 @@
 spring:
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_DATABASE:notes_db}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:root}
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_DATABASE:notes_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:local-development-only}
+    driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
       connection-timeout: 30000
+      connection-init-sql: SET TIME ZONE 'UTC'
 
   jpa:
     hibernate:
@@ -15,16 +16,13 @@ spring:
     show-sql: true
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
+        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
 
   flyway:
     enabled: true
-    # Baseline mode: mark existing DB as already at version 0
-    # so Flyway does not try to run any migration scripts on existing data
-    baseline-on-migrate: true
-    baseline-version: 0
-    locations: classpath:db/migration
+    baseline-on-migrate: false
+    locations: classpath:db/postgresql
 
 app:
   resend:

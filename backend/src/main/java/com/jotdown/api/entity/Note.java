@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.hibernate.annotations.SQLRestriction;
 
 import java.time.LocalDateTime;
@@ -67,6 +69,7 @@ public class Note {
      * If client_version < server_version → 409 Conflict.
      */
     @Column(nullable = false)
+    @JdbcTypeCode(SqlTypes.BIGINT)
     private Integer version = 1;
 
     @Column(name = "created_at", updatable = false)

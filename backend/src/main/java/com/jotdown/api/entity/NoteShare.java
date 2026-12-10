@@ -50,7 +50,7 @@ public class NoteShare {
      * Permission level: "READ" or "EDIT" (stored uppercase in DB).
      */
     @Column(nullable = false)
-    @JdbcTypeCode(SqlTypes.CHAR)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     private String permission;
 
     @Column(name = "created_at", updatable = false)
