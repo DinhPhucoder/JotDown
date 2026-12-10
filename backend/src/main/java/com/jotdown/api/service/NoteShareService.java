@@ -14,6 +14,7 @@ import com.jotdown.api.exception.ValidationException;
 import com.jotdown.api.repository.NoteRepository;
 import com.jotdown.api.repository.NoteShareRepository;
 import com.jotdown.api.repository.UserRepository;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,7 @@ public class NoteShareService {
     private final MailService mailService;
     private final PusherService pusherService;
     private final NoteService noteService;
+    private final EntityManager entityManager;
 
     @Transactional
     public NoteShareResponse shareNote(Long noteId, ShareNoteRequest request, User sender) {
@@ -65,6 +67,7 @@ public class NoteShareService {
             NoteShare existingShare = existingShareOpt.get();
             noteShareRepository.restoreShare(existingShare.getId(), sender.getId(), permission);
             // Refresh to load from database
+            entityManager.refresh(existingShare);
             share = noteShareRepository.findById(existingShare.getId())
                     .orElseThrow(() -> new ResourceNotFoundException("Lỗi khôi phục quyền chia sẻ."));
         } else {
