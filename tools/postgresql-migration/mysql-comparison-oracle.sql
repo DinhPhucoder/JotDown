@@ -1,0 +1,18 @@
+SELECT 'unicode_ci' AS collation_name,
+    _utf8mb4'A' COLLATE utf8mb4_unicode_ci = _utf8mb4'a' AS case_equal,
+    CONVERT(0x68E1BB8D63 USING utf8mb4) COLLATE utf8mb4_unicode_ci = _utf8mb4'hoc' AS accent_equal,
+    CONVERT(0xC3A9 USING utf8mb4) COLLATE utf8mb4_unicode_ci = CONVERT(0x65CC81 USING utf8mb4) AS normalization_equal,
+    CONVERT(0xC39F USING utf8mb4) COLLATE utf8mb4_unicode_ci = _utf8mb4'ss' AS expansion_equal,
+    _utf8mb4'x' COLLATE utf8mb4_unicode_ci = _utf8mb4'x ' AS trailing_space_equal,
+    _utf8mb4' x' COLLATE utf8mb4_unicode_ci = _utf8mb4'x' AS leading_space_equal,
+    _utf8mb4'a-b' COLLATE utf8mb4_unicode_ci = _utf8mb4'ab' AS punctuation_equal,
+    _utf8mb4'a' COLLATE utf8mb4_unicode_ci = _utf8mb4'b' AS distinct_equal;
+SELECT '0900_ai_ci' AS collation_name,
+    _utf8mb4'A' COLLATE utf8mb4_0900_ai_ci = _utf8mb4'a' AS case_equal,
+    CONVERT(0x68E1BB8D63 USING utf8mb4) COLLATE utf8mb4_0900_ai_ci = _utf8mb4'hoc' AS accent_equal,
+    CONVERT(0xC3A9 USING utf8mb4) COLLATE utf8mb4_0900_ai_ci = CONVERT(0x65CC81 USING utf8mb4) AS normalization_equal,
+    CONVERT(0xC39F USING utf8mb4) COLLATE utf8mb4_0900_ai_ci = _utf8mb4'ss' AS expansion_equal,
+    _utf8mb4'x' COLLATE utf8mb4_0900_ai_ci = _utf8mb4'x ' AS trailing_space_equal,
+    _utf8mb4' x' COLLATE utf8mb4_0900_ai_ci = _utf8mb4'x' AS leading_space_equal,
+    _utf8mb4'a-b' COLLATE utf8mb4_0900_ai_ci = _utf8mb4'ab' AS punctuation_equal,
+    _utf8mb4'a' COLLATE utf8mb4_0900_ai_ci = _utf8mb4'b' AS distinct_equal;

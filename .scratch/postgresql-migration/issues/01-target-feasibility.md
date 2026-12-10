@@ -24,3 +24,17 @@ Chỉ sở hữu cấu hình/probe khả năng môi trường; chưa chuyển d�
 
 Cung cấp bằng chứng kiểm thử, các gate chưa đạt và giới hạn. Không thêm endpoint, tính năng, dependency ngoài phương án đã duyệt hoặc thay đổi dữ liệu MySQL live để test.
 
+
+## Execution checkpoint — 2026-12-10
+
+**Status:** environment implementation ready for integration; ticket acceptance partial.
+
+See `docs/postgresql-environment-evidence.md` and executable probes in `tools/postgresql-migration/`.
+
+- Same major18: local18.6 and Aiven Free18.7; Java21.0.8. Managed driver42.7.4/Flyway10.20.1 synthetic migrate+validate passed on both. Flyway vendor-tested coverage warning retained; no upgrade.
+- Target verify-full TLSv1.3 passed; deliberately wrong hostname rejected. Schema/identity/trigger/function/procedure/ICU creation and rollback passed. Connection ceiling20/reserved3, production pool5. Final restored storage/capacity remains a later gate.
+- Raw ICU failed PAD SPACE equality. SQL test verifies rtrim comparison candidate, expression uniqueness and original stored value preservation on local+target against eight MySQL8.4 oracle cases. Complete source-specific collation and collision gates belong to schema/data verification; no blanket parity claim.
+- Source writers from repo: backend/API+offline push and daily cleanup scheduler. Live Render deployment permission and external writer inventory remain unverified. No cutover.
+- Target credential rotation required before deployment after failed private-config diagnostic exposed it in tool output; no credential committed. Parent informed user.
+
+Remaining AC01/09/17 items are explicitly partial, not complete. This checkpoint unblocks isolated schema/persistence work on major18; it does not authorize deployment or opening writes.
