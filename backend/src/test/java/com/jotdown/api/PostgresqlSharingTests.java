@@ -143,14 +143,21 @@ class PostgresqlSharingTests {
             sql.update("UPDATE note_shares SET updated_at=updated_at,permission='EDIT' WHERE id=640001");
             assertThat(sql.queryForObject("SELECT updated_at=TIMESTAMP '2026-01-01' FROM note_shares WHERE id=640001",Boolean.class)).isTrue();
             assertThat(sql.queryForObject("SELECT updated_at>TIMESTAMP '2026-01-01' FROM note_shares WHERE id=640002",Boolean.class)).isTrue();
-            sql.execute("CREATE OR REPLACE FUNCTION fixture_nested_share() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture rollback'; END $$");
-            assertThatThrownBy(() -> sql.update("UPDATE note_shares SET updated_at=updated_at,permission='READ' WHERE id=640001"))
-                .hasMessageContaining("fixture rollback");
+            sql.execute("CREATE OR REPLACE FUNCTION fixture_nested_share() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.receiver_id=610004 THEN RAISE EXCEPTION 'fixture rollback'; END IF; RETURN NEW; END $$");
+            new org.springframework.transaction.support.TransactionTemplate(
+                new org.springframework.jdbc.datasource.DataSourceTransactionManager(sql.getDataSource())).executeWithoutResult(tx -> {
+                    Object savepoint=tx.createSavepoint();
+                    assertThatThrownBy(() -> sql.update("UPDATE note_shares SET updated_at=updated_at,receiver_id=610004 WHERE id=640001"))
+                        .hasMessageContaining("fixture rollback");
+                    tx.rollbackToSavepoint(savepoint);
+                    sql.update("UPDATE note_shares SET permission='READ' WHERE id=640001");
+                    assertThat(sql.queryForObject("SELECT updated_at>TIMESTAMP '2026-01-01' FROM note_shares WHERE id=640001",Boolean.class)).isTrue();
+                });
         } finally {
             sql.execute("DROP TRIGGER zz10_fixture_nested ON note_shares");
             sql.execute("DROP FUNCTION fixture_nested_share()");
         }
-        sql.update("UPDATE note_shares SET permission='READ' WHERE id=640001");
+        sql.update("UPDATE note_shares SET permission='EDIT' WHERE id=640001");
         assertThat(sql.queryForObject("SELECT updated_at>TIMESTAMP '2026-01-01' FROM note_shares WHERE id=640001",Boolean.class)).isTrue();
     }
 
