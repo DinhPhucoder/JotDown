@@ -95,6 +95,30 @@ ALTER TABLE failed_jobs AUTO_INCREMENT=4321
             self.assertNotEqual(code, 0)
             self.sql('target', 'SELECT 1 / CASE WHEN (SELECT count(*) FROM users)=0 THEN 1 ELSE 0 END')
         finally: self.sql('target', 'DROP TRIGGER fixture_skip ON notes; DROP FUNCTION fixture_skip_note()')
+        with self.subTest('late sequence failure rolls back rows and earlier sequence restarts'):
+            self.sql('target', 'ALTER SEQUENCE public.users_id_seq RESTART WITH 42')
+            self.sql('source', 'ALTER TABLE failed_jobs AUTO_INCREMENT=9223372036854775808')
+            try:
+                code, report = self.cli('import', CONFIG)
+                self.assertNotEqual(code, 0)
+                self.assertEqual(report['category'], 'sequence')
+                self.assertEqual(report['table'], 'failed_jobs')
+                self.sql('target', '''
+SELECT 1 / CASE WHEN
+    (SELECT last_value=42 AND NOT is_called FROM public.users_id_seq)
+    AND NOT EXISTS (
+        SELECT 1 FROM public.users UNION ALL SELECT 1 FROM public.notes
+        UNION ALL SELECT 1 FROM public.labels UNION ALL SELECT 1 FROM public.note_labels
+        UNION ALL SELECT 1 FROM public.note_shares UNION ALL SELECT 1 FROM public.note_attachments
+        UNION ALL SELECT 1 FROM public.sync_queue UNION ALL SELECT 1 FROM migration_archive.cache
+        UNION ALL SELECT 1 FROM migration_archive.cache_locks UNION ALL SELECT 1 FROM migration_archive.failed_jobs
+        UNION ALL SELECT 1 FROM migration_archive.flyway_schema_history UNION ALL SELECT 1 FROM migration_archive.job_batches
+        UNION ALL SELECT 1 FROM migration_archive.jobs UNION ALL SELECT 1 FROM migration_archive.migrations
+        UNION ALL SELECT 1 FROM migration_archive.password_reset_tokens
+        UNION ALL SELECT 1 FROM migration_archive.personal_access_tokens UNION ALL SELECT 1 FROM migration_archive.sessions
+    ) THEN 1 ELSE 0 END
+''')
+            finally: self.sql('source', 'ALTER TABLE failed_jobs AUTO_INCREMENT=4321')
         code, report = self.cli('import', CONFIG)
         self.assertEqual((code, report['status']), (0, 'PASS'))
 if __name__ == '__main__': unittest.main()
