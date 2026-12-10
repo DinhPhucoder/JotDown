@@ -124,6 +124,8 @@ AC01–AC18 và các kiểm tra luồng sau cutover phải đạt để đề ng
 
 ## Further Notes
 
+- Execution addendum 2026-12-11: the user approved the narrowly scoped bulk-sync action collation correction after isolated source error 1267, preserving arguments/results and whole-call atomicity. The user also approved sending existing frontend queue actions individually and removing only an acknowledged successful ID; failed/conflicted actions stay queued, the existing conflict display remains, and pending work has an accurate reconnect notice. No API/IndexedDB contract, reset or new resolution feature is authorized by this exception. See `postgresql-sync-evidence.md`.
+
 - Execution addendum2026-12-10: isolated restoration reproduced MySQL1267 from the user email functions' unicode_ci-column/0900_ai_ci-parameter comparison. The user authorized the narrowly scoped PostgreSQL email comparison correction while preserving parameters, numeric0/1 results and all other behavior. Evidence and the bounded regression matrix are in `postgresql-login-evidence.md`; this does not authorize unrelated source fixes.
 
 - Đã kiểm kê MySQL chỉ đọc: jotdown có 17 bảng InnoDB, 10 FK cascade, bốn trigger, 21 routine; defaultdb không có bảng. Metadata DATA_LENGTH + INDEX_LENGTH là 640 KiB, không phải kích thước PostgreSQL hoặc cam kết đủ storage.

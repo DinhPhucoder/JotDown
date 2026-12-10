@@ -47,7 +47,7 @@ import {
 } from '../features/notes/services/labelApiService';
 import {
   cacheNotes,
-  clearQueuedSyncChanges,
+  removeQueuedSyncChanges,
   clearQueuedLabelChanges,
   enqueueSyncChange,
   enqueueLabelChange,
@@ -543,16 +543,19 @@ function NotesPage() {
 
         if (queuedChanges.length > 0) {
           const changes = queuedChanges
-            .filter((entry) => VALID_NOTE_ACTIONS.has(String(entry.action || '').toUpperCase()))
-            .map((entry) => ({
+            .filter((entry) => VALID_NOTE_ACTIONS.has(String(entry.action || '').toUpperCase()));
+
+          for (const entry of changes) {
+            const syncResult = await pushSyncChanges([{
               action: entry.action,
               entity_id: entry.entity_id,
               payload: entry.payload,
               timestamp: entry.timestamp,
-            }));
+            }]);
 
-          if (changes.length > 0) {
-            const syncResult = await pushSyncChanges(changes);
+            if (syncResult.successCount === 1) {
+              await removeQueuedSyncChanges([entry.id]);
+            }
 
             if (!isCancelled && Array.isArray(syncResult.conflicts) && syncResult.conflicts.length > 0) {
               setNotes((currentNotes) => {
@@ -584,9 +587,6 @@ function NotesPage() {
               });
             }
           }
-
-          // Luôn clear queue dù có valid changes hay không (dọn entries stale)
-          await clearQueuedSyncChanges();
         }
 
         const since = await getLastSyncCursor();
@@ -667,9 +667,12 @@ function NotesPage() {
         }
 
         if (shouldNotifyReconnectSync && !isCancelled) {
+          const hasPendingChanges = (await getQueuedSyncChanges()).length > 0;
           setNetworkNotice({
-            variant: 'success',
-            message: 'Đã online lại và đồng bộ dữ liệu thành công.',
+            variant: hasPendingChanges ? 'warning' : 'success',
+            message: hasPendingChanges
+              ? 'Đã online lại. Một số thay đổi đang chờ đồng bộ.'
+              : 'Đã online lại và đồng bộ dữ liệu thành công.',
           });
           reconnectSyncPendingRef.current = false;
         }
