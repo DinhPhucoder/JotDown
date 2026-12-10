@@ -124,6 +124,8 @@ AC01–AC18 và các kiểm tra luồng sau cutover phải đạt để đề ng
 
 ## Further Notes
 
+- Execution addendum2026-12-10: isolated restoration reproduced MySQL1267 from the user email functions' unicode_ci-column/0900_ai_ci-parameter comparison. The user authorized the narrowly scoped PostgreSQL email comparison correction while preserving parameters, numeric0/1 results and all other behavior. Evidence and the bounded regression matrix are in `postgresql-login-evidence.md`; this does not authorize unrelated source fixes.
+
 - Đã kiểm kê MySQL chỉ đọc: jotdown có 17 bảng InnoDB, 10 FK cascade, bốn trigger, 21 routine; defaultdb không có bảng. Metadata DATA_LENGTH + INDEX_LENGTH là 640 KiB, không phải kích thước PostgreSQL hoặc cam kết đủ storage.
 - Source timestamp precision 0, system timezone UTC; collation nghiệp vụ utf8mb4_unicode_ci. Các chi tiết này là đầu vào cho kiểm chứng, không chứng minh target đã tương thích.
 - Chưa tạo Aiven PostgreSQL, kiểm tra ICU/quyền target hoặc Render live; chưa xác minh Docker daemon, thư mục Drive hay thời lượng diễn tập. Java trên PATH khi khảo sát là 17, project yêu cầu 21; dùng toolchain phù hợp, không tự hạ version project.

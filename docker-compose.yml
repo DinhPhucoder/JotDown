@@ -34,10 +34,10 @@ services:
       - "8080:8080"
     environment:
       - DB_HOST=db
-      - DB_PORT=3306
+      - DB_PORT=5432
       - DB_DATABASE=notes_db
-      - DB_USERNAME=root
-      - DB_PASSWORD=root
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-local-development-only}
       - PUSHER_APP_ID=${PUSHER_APP_ID:-}
       - PUSHER_APP_KEY=${PUSHER_APP_KEY:-}
       - PUSHER_APP_SECRET=${PUSHER_APP_SECRET:-}
@@ -52,20 +52,20 @@ services:
         condition: service_healthy
 
   db:
-    image: mysql:8.0
+    image: postgres:18-alpine
     restart: always
     environment:
-      MYSQL_DATABASE: notes_db
-      MYSQL_ROOT_PASSWORD: root
+      POSTGRES_DB: notes_db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
     ports:
-      - "3306:3306"
+      - "5432:5432"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d notes_db"]
       interval: 5s
       timeout: 5s
       retries: 10
     volumes:
-      - ./docker/mysql_data:/var/lib/mysql
+      - postgresql_data:/var/lib/postgresql
 
-
-
+volumes:
+  postgresql_data:
