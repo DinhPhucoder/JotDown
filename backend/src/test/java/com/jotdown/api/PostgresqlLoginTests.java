@@ -73,6 +73,44 @@ class PostgresqlLoginTests {
     }
 
     @Test
+    void userRoutineArgumentsEnforceSourceCharacterBoundsBeforeLookup() {
+        for (String function : new String[]{"fn_CheckUserExists", "fn_IsEmailVerified"}) {
+            assertThat(sql.queryForObject("SELECT " + function + "(repeat('x',255))", Integer.class)).isZero();
+            assertThat(sql.queryForObject("SELECT " + function + "(repeat('😀',255))", Integer.class)).isZero();
+            assertThat(sql.queryForObject("SELECT " + function + "(repeat('x',255)||' ')", Integer.class)).isZero();
+            for (String value : new String[]{"repeat('x',256)", "repeat('😀',256)"}) {
+                assertThatThrownBy(() -> sql.execute("SELECT " + function + "(" + value + ")"))
+                    .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
+                    .hasRootCauseInstanceOf(java.sql.SQLException.class)
+                    .satisfies(error -> assertThat(((java.sql.SQLException) error.getCause()).getSQLState()).isEqualTo("22001"));
+            }
+            assertThat(sql.queryForObject("SELECT " + function + "(NULL)", Integer.class)).isZero();
+        }
+    }
+
+    @Test
+    void passwordRoutineEnforcesSourceLengthEvenForMissingAndNullUsers() {
+        sql.execute("CALL sp_ChangeUserPassword(9223372036854775807,repeat('x',255))");
+        sql.execute("CALL sp_ChangeUserPassword(9223372036854775807,repeat('x',255)||' ')");
+        sql.execute("CALL sp_ChangeUserPassword(NULL,NULL)");
+        sql.execute((org.springframework.jdbc.core.ConnectionCallback<Void>) connection -> {
+            try (var statement = connection.createStatement()) {
+                statement.execute("SET plan_cache_mode=force_generic_plan");
+                try {
+                    for (String id : new String[]{"9223372036854775807", "NULL"}) {
+                        assertThatThrownBy(() -> statement.execute("CALL sp_ChangeUserPassword(" + id + ",repeat('x',256))"))
+                            .isInstanceOf(java.sql.SQLException.class)
+                            .satisfies(error -> assertThat(((java.sql.SQLException) error).getSQLState()).isEqualTo("22001"));
+                    }
+                } finally {
+                    statement.execute("RESET plan_cache_mode");
+                }
+            }
+            return null;
+        });
+    }
+
+    @Test
     void settingsRoutineKeepsMysqlJsonStringsNullsAndPathSemantics() throws Exception {
         sql.update("DELETE FROM users WHERE email=?", "fixture-settings@example.invalid");
         sql.execute("CALL sp_RegisterUser('Settings','fixture-settings@example.invalid','x')");
