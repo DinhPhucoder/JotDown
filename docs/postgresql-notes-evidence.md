@@ -39,7 +39,9 @@ Approved seams: existing HTTP API through real PostgreSQL and native public SQL 
 - Red: an INSERT in a long transaction used the transaction-time default. V5 statement-time defaults made the time check pass.
 - Existing API CRUD, ownership403, password masking/wrong-password403/verification200, pin/unpin, unlock, stale409 and deleted404 passed against the isolated database. Responses matched read-back values.
 
-Final suite and browser results are recorded below after execution.
+The full Java21/Maven suite after merging ticket05 passed13 tests, zero failures/errors: six notes, three login, three label and one application context. PostgreSQL18.6 applied the finalized V1–V6 and Hibernate validated all entities. The expanded physical-delete test explicitly covers shares, attachments and label pivots plus rollback.
+
+Playwright used the unchanged frontend on localhost5173 and isolated backend18084/database `ticket04_final`, in a separate browser context. UI create201 and edit200 survived reload; locking persisted and masked content after reload; wrong password returned403 and the correct password reopened the original content. Unlocking restored content. Hover pin returned200/version6 with pinned_at; reloading retained the pin; unpin returned200/version7/pinned_at NULL. UI delete returned200 and reloading showed no note card. No IndexedDB or queue was reset. Console errors were the absent synthetic Pusher key and the intentionally wrong password403. Browser and local services were closed after verification.
 
 ## Remaining gates
 

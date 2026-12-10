@@ -115,20 +115,31 @@ class PostgresqlNotesTests {
             .containsEntry("color","x").containsEntry("pinned_at",null).containsEntry("version",1L);
         sql.update("CALL sp_SetNotePassword(?,'still-protected')",id);
         sql.update("INSERT INTO note_attachments(note_id,file_url) VALUES(?,'https://example.invalid/fixture.png')",id);
+        sql.update("DELETE FROM users WHERE email='fixture-notes-recipient@example.invalid'");
+        long receiver=sql.queryForObject("INSERT INTO users(name,email,password) VALUES('Recipient','fixture-notes-recipient@example.invalid','fixture') RETURNING id",Long.class);
+        long label=sql.queryForObject("INSERT INTO labels(user_id,name) VALUES(?,'Fixture') RETURNING id",Long.class,owner);
+        sql.update("INSERT INTO note_labels(note_id,label_id,user_id) VALUES(?,?,?)",id,label,owner);
+        sql.update("INSERT INTO note_shares(note_id,sender_id,receiver_id) VALUES(?,?,?)",id,owner,receiver);
         sql.update("CALL sp_ManageNotes_Delete(?)",id);
         sql.update("CALL sp_ManageNotes_Delete(?)",id);
         sql.update("CALL sp_ManageNotes_AutoSave(?,'ignored','ignored')",id);
         assertThat(sql.queryForObject("SELECT fn_IsNoteProtected(?)",Integer.class,id)).isEqualTo(1);
         assertThat(sql.queryForMap("SELECT title,version FROM notes WHERE id=?",id)).containsEntry("title","Changed").containsEntry("version",1L);
         assertThat(sql.queryForObject("SELECT count(*) FROM note_attachments WHERE note_id=? AND deleted_at IS NULL",Integer.class,id)).isEqualTo(1);
+        assertThat(sql.queryForObject("SELECT count(*) FROM note_shares WHERE note_id=? AND deleted_at IS NULL",Integer.class,id)).isEqualTo(1);
+        assertThat(sql.queryForObject("SELECT count(*) FROM note_labels WHERE note_id=?",Integer.class,id)).isEqualTo(1);
         assertThat(sql.queryForList("SELECT id FROM sp_ManageNotes_GetHome(?)",Long.class,owner)).containsExactly(seedId);
         new org.springframework.transaction.support.TransactionTemplate(new org.springframework.jdbc.datasource.DataSourceTransactionManager(sql.getDataSource()))
             .executeWithoutResult(tx -> {
                 sql.update("DELETE FROM notes WHERE id=?",id);
                 assertThat(sql.queryForObject("SELECT count(*) FROM note_attachments WHERE note_id=?",Integer.class,id)).isZero();
+                assertThat(sql.queryForObject("SELECT count(*) FROM note_shares WHERE note_id=?",Integer.class,id)).isZero();
+                assertThat(sql.queryForObject("SELECT count(*) FROM note_labels WHERE note_id=?",Integer.class,id)).isZero();
                 tx.setRollbackOnly();
             });
         assertThat(sql.queryForObject("SELECT count(*) FROM note_attachments WHERE note_id=?",Integer.class,id)).isEqualTo(1);
+        assertThat(sql.queryForObject("SELECT count(*) FROM note_shares WHERE note_id=?",Integer.class,id)).isEqualTo(1);
+        assertThat(sql.queryForObject("SELECT count(*) FROM note_labels WHERE note_id=?",Integer.class,id)).isEqualTo(1);
     }
 
     @Test
