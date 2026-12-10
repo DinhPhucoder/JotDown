@@ -20,7 +20,7 @@ The native calls are:
 | sp_Organize_Search | SELECT * FROM sp_Organize_Search(user_id,keyword), all notes columns |
 | AutoSave/Delete/ChangeNotePassword/RemoveNotePassword/SetNotePassword/TogglePin/UpdateNoteColor | CALL original_name(original parameters) |
 
-Home explicitly uses NULLS LAST for descending pinned_at, retaining MySQL ordering. Search has the narrowly approved comparison correction recorded in [the spec addendum](postgresql-search-collation-addendum.md). Routine varchar/text size limits remain enforced at the call boundary; no color-format validation or password hashing was introduced into SQL routines.
+Home explicitly uses NULLS LAST for descending pinned_at, retaining MySQL ordering. Search has the narrowly approved comparison correction recorded in [the spec addendum](postgresql-search-collation-addendum.md). All eleven routines reject negative IDs with22003, preserving source unsigned parameter bounds within the supported signed-bigint range. Routine varchar/text size limits remain enforced at the call boundary; no color-format validation or password hashing was introduced into SQL routines.
 
 ## Source oracle
 
@@ -37,9 +37,10 @@ Approved seams: existing HTTP API through real PostgreSQL and native public SQL 
 - Red: note lifecycle failed because native Init was absent. V5 made the routine lifecycle and physical cascade/rollback checks pass.
 - Red: Search was absent. The approved collation port passed owner/deleted filtering, case/accent, `%`/`_`, empty/NULL keywords, length and independent Home/Search ordering checks.
 - Red: an INSERT in a long transaction used the transaction-time default. V5 statement-time defaults made the time check pass.
+- Red: a negative ID returned the missing-note default instead of failing. The source oracle confirmed1264/22003; native22003 guards and the regression cover all eleven entry points.
 - Existing API CRUD, ownership403, password masking/wrong-password403/verification200, pin/unpin, unlock, stale409 and deleted404 passed against the isolated database. Responses matched read-back values.
 
-The full Java21/Maven suite after merging ticket05 passed13 tests, zero failures/errors: six notes, three login, three label and one application context. PostgreSQL18.6 applied the finalized V1–V6 and Hibernate validated all entities. The expanded physical-delete test explicitly covers shares, attachments and label pivots plus rollback.
+The final Java21/Maven suite after merging tickets05/06 passed20 tests, zero failures/errors: seven notes, three login, three label, six sharing and one application context. PostgreSQL18.6 applied the finalized V1–V7 from an empty synthetic database and Hibernate validated all entities. The expanded physical-delete test explicitly covers shares, attachments and label pivots plus rollback.
 
 Playwright used the unchanged frontend on localhost5173 and isolated backend18084/database `ticket04_final`, in a separate browser context. UI create201 and edit200 survived reload; locking persisted and masked content after reload; wrong password returned403 and the correct password reopened the original content. Unlocking restored content. Hover pin returned200/version6 with pinned_at; reloading retained the pin; unpin returned200/version7/pinned_at NULL. UI delete returned200 and reloading showed no note card. No IndexedDB or queue was reset. Console errors were the absent synthetic Pusher key and the intentionally wrong password403. Browser and local services were closed after verification.
 

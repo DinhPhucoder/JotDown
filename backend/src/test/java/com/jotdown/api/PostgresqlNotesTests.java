@@ -159,6 +159,26 @@ class PostgresqlNotesTests {
     }
 
     @Test
+    void nativeNoteRoutinesRejectNegativeSourceUnsignedIds() {
+        for (String statement : new String[]{
+            "SELECT fn_IsNoteProtected(-1::bigint)",
+            "SELECT * FROM sp_ManageNotes_Init(-1::bigint)",
+            "SELECT * FROM sp_ManageNotes_GetHome(-1::bigint)",
+            "SELECT * FROM sp_Organize_Search(-1::bigint,'x')",
+            "CALL sp_ManageNotes_AutoSave(-1::bigint,'x','x')",
+            "CALL sp_ManageNotes_Delete(-1::bigint)",
+            "CALL sp_ChangeNotePassword(-1::bigint,'x')",
+            "CALL sp_RemoveNotePassword(-1::bigint)",
+            "CALL sp_SetNotePassword(-1::bigint,'x')",
+            "CALL sp_Organize_TogglePin(-1::bigint)",
+            "CALL sp_UI_UpdateNoteColor(-1::bigint,'x')"
+        }) {
+            assertThatThrownBy(() -> sql.execute(statement)).isInstanceOf(org.springframework.dao.DataAccessException.class)
+                .satisfies(error -> assertThat(((java.sql.SQLException)error.getCause()).getSQLState()).isEqualTo("22003"));
+        }
+    }
+
+    @Test
     void sqlNoteDefaultsAndUpdatesUseCurrentStatementInsideLongTransaction() {
         long id = seed();
         long owner = sql.queryForObject("SELECT user_id FROM notes WHERE id=?",Long.class,id);
