@@ -104,6 +104,8 @@ class PostgresqlSharingTests {
         assertThatThrownBy(() -> sql.execute("CALL sp_ShareNoteWithValidation(620001::bigint,610004::bigint,'sharing2@example.invalid','READ')"))
             .hasMessageContaining("You do not have permission to share this note.");
         assertThat(sql.queryForObject("SELECT COUNT(*) FROM note_shares WHERE note_id=620001 AND receiver_id=610002",Integer.class)).isEqualTo(1);
+        assertThatThrownBy(() -> sql.execute("CALL sp_ShareNoteWithValidation(620001::bigint,610001::bigint,repeat('x',256),'READ')"))
+            .hasMessageContaining("value too long for type character varying(255)");
     }
 
     @Test
