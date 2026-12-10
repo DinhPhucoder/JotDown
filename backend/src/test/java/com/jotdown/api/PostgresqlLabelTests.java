@@ -82,6 +82,24 @@ class PostgresqlLabelTests {
     }
 
     @Test
+    void filterRoutineRejectsNegativeIdsAndKeepsNullAndEmptyResults() {
+        for (String arguments : new String[]{"-1,1", "1,-1", "NULL,-1", "-1,NULL"}) {
+            assertThatThrownBy(() -> sql.queryForList("SELECT * FROM sp_Organize_FilterByLabel(" + arguments + ")"))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
+                .satisfies(error -> assertThat(((java.sql.SQLException) error.getCause()).getSQLState()).isEqualTo("22003"));
+        }
+        for (String arguments : new String[]{"NULL,1", "1,NULL", "NULL,NULL", "0,0",
+                "9223372036854775807,9223372036854775807"}) {
+            assertThat(sql.queryForList("SELECT * FROM sp_Organize_FilterByLabel(" + arguments + ")")).isEmpty();
+        }
+        for (String arguments : new String[]{"9223372036854775808::bigint,1", "1,9223372036854775808::bigint"}) {
+            assertThatThrownBy(() -> sql.queryForList("SELECT * FROM sp_Organize_FilterByLabel(" + arguments + ")"))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
+                .satisfies(error -> assertThat(((java.sql.SQLException) error.getCause()).getSQLState()).isEqualTo("22003"));
+        }
+    }
+
+    @Test
     void personalLabelsAttachDetachAndDeleteWithoutLeakingAcrossUsers() throws Exception {
         String owner = login("fixture-pivot@example.invalid");
         String other = login("fixture-other-pivot@example.invalid");
