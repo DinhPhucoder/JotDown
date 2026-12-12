@@ -1,12 +1,12 @@
 # Ticket11 production cutover evidence
 
-Observed 2026-12-13 (Asia/Saigon). **PARTIAL — MAINTENANCE ACTIVE**. The final stopped-writer snapshot, two-copy download/hash verification, isolated restore and complete PostgreSQL import/reconciliation passed. Singapore remains suspended with PostgreSQL environment and the dedicated reviewed branch saved; backend deployment, frontend production promotion and production business smoke are pending. The sections below retain the chronological evidence and superseded preflight blockers.
+Observed 2026-12-13 (Asia/Saigon). **PARTIAL - BACKEND LIVE ON POSTGRESQL**. The final stopped-writer snapshot, two-copy download/hash verification, isolated restore and complete PostgreSQL import/reconciliation passed. Singapore now runs the exact reviewed PostgreSQL revision; fresh public health/database checks pass. Frontend production promotion and production business smoke remain pending. All backups remain retained pending explicit AC19 acceptance. The sections below retain chronological evidence and superseded preflight blockers.
 
 ## Reviewed release reference
 
 The complete reviewed integration revision `aa02dba435012f8382e8081920c54e18a829ceb9` was published to the dedicated remote branch `codex/postgresql-migration`. A subsequent `git ls-remote` returned the exact same SHA. Neither `main` nor `master` was changed. The ticket11 checkout starts from this revision and contains reporting only.
 
-The existing Render and Vercel deployment topology remains as recorded in [production gates](postgresql-production-gates.md). Render still serves the existing MySQL revision; the matching PostgreSQL frontend has not been promoted.
+The existing Render and Vercel topology is recorded in [production gates](postgresql-production-gates.md). The latest backend deployment evidence below supersedes its historical MySQL inventory; frontend promotion remains a separate gate.
 
 ## Backup capability preflight: PASS with bounded deletion evidence
 
@@ -105,3 +105,15 @@ While Singapore remained suspended, the existing five database fields were align
 An initial native `set_value` operation did not persist React values and revealed original fields; subsequent grounded click/select/type operations and private comparisons corrected the prepared values before saving. An inadvertent screenshot exposed the original source password in tool output. The coordinating operator was informed; it was not written to Git or an application log. Source credential rotation must be handled manually after the rollback window; no credential reset was automated.
 
 The deployment list still showed the original `9f8e089` deployment, with no new build queued. A Resume attempt was rejected because the native window had become minimized; subsequent activation reported user input, and a fresh read still reported minimized. No Resume was accepted at this checkpoint. Singapore remains suspended, the final PostgreSQL target is populated and validated, and frontend promotion/production smoke remain pending. Do not infer production success from these completed backup/import gates.
+
+## Backend resumed and PostgreSQL revision live: PASS
+
+After the user explicitly requested Resume and released Chrome control, a fresh native inventory selected only the existing Render window; the separate Meet window was untouched. The dashboard still showed Suspended by you and the saved dedicated branch. Resume returned an explicit `has been resumed` notification. Manual Deploy then selected the full reviewed `aa02dba435012f8382e8081920c54e18a829ceb9` from the specific-commit selector. Its warning stated that Auto-Deploy would be disabled to prevent accidental deployments. No main/master merge occurred.
+
+The accepted deployment is `dep-dcepg2s9v7es73bqphu0`, [Render deployment](https://dashboard.render.com/web/srv-d7s9bau7r5hc739qjmhg/deploys/dep-dcepg2s9v7es73bqphu0). The checkout log explicitly matched that full SHA and `codex/postgresql-migration`. Maven built the reviewed Docker image. Native accessibility capture temporarily failed; fresh handle selection and screenshot-only observation recovered without another deployment submission. Build status progressed to startup and then `Deploy succeeded | Live`, duration 6 minutes 55 seconds.
+
+Production-profile startup began at 2026-12-12 18:57:27 UTC. Logs reported Pusher initialized successfully and `Started JotDownApplication` at 18:59:49.896 UTC, in 153.295 seconds. The initial 40-second public `/up` request timed out during build/startup; it was not counted as a pass. Fresh requests after Live returned `/up` 200 with `OK` and `/api/ping` 200 with `db=connected,status=ok`.
+
+Independent read-only JDBC checks used CA and hostname verification against `jotdown_production_20261213`: PostgreSQL 18.7, TLS 1.3, all 11 migration records successful through version 11. Before startup only the probe was connected to the production database; during startup it had six JDBC clients, corresponding to the configured five-connection application pool and one probe. Total observed client sessions were seven against the 20-connection ceiling. Successful application startup with the reviewed production profile also passed its configured Flyway and Hibernate validation gates. Root WARN logging does not provide a separate Flyway validation-success line. Flyway emitted the existing warning that PostgreSQL 18.7 is newer than its latest tested PostgreSQL 17; it did not prevent startup. No version/dependency change was made.
+
+This proves the backend deployment and database-health gates, not transferred-user login, business/offline/conflict/realtime production acceptance or frontend promotion. The frontend operator was released to perform the separate promotion only after these checks passed. No source-data DML, backup deletion, account/permission change or credential rotation occurred in this resume/deploy step. All rollback copies and the final isolated restore remain retained; reconcile any PostgreSQL writes before a rollback decision.
