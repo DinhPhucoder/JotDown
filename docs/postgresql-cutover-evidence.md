@@ -1,0 +1,87 @@
+# Ticket11 production cutover preflight
+
+Observed 2026-12-13 (Asia/Saigon). **PARTIAL â€” DO NOT CUT OVER**. Production remains on MySQL; no service suspension, production environment update, database creation/import, final snapshot or production promotion has occurred.
+
+## Reviewed release reference
+
+The complete reviewed integration revision `aa02dba435012f8382e8081920c54e18a829ceb9` was published to the dedicated remote branch `codex/postgresql-migration`. A subsequent `git ls-remote` returned the exact same SHA. Neither `main` nor `master` was changed. The ticket11 checkout starts from this revision and contains reporting only.
+
+The existing Render and Vercel deployment topology remains as recorded in [production gates](postgresql-production-gates.md). Render still serves the existing MySQL revision; the matching PostgreSQL frontend has not been promoted.
+
+## Backup capability preflight: PASS with bounded deletion evidence
+
+A new final-cutover folder was created in the already authenticated private Google Drive account. Its sharing dialog showed exactly the owner and restricted general access. A task-owned, non-sensitive 88-byte probe was uploaded once, downloaded, and compared against the local original: byte sizes and SHA-256 matched. The owner's enabled Move to trash control was observed without deleting anything. Earlier rehearsal deletion capability remains historical evidence; this preflight did not execute a deletion.
+
+The probe and downloaded copy are retained for the post-acceptance cleanup inventory. All application backups remain retained. The final stopped-writer snapshot is still pending; the old rehearsal snapshot cannot satisfy AC03.
+
+The approved restore implementation refuses the retained rehearsal resource names. A private operator wrapper selects distinct final-cutover container/volume names and calls that same restore implementation. It has not been run. No existing container, volume or backup was removed or overwritten.
+
+## Frontend build environment parity: PASS
+
+The existing masked Vercel variables were copied through their UI controls and compared privately without revealing values in logs or changing configuration. API origin matches the existing Render origin, realtime debugging is disabled, and the frontend Pusher key and cluster match the backend configuration used in the completed actual transport rehearsal. These keys apply to Production and Preview as recorded in the earlier inventory.
+
+A successful copy was confirmed explicitly; Vercel copies `NAME=VALUE`, which was parsed before comparison. An unchanged clipboard was rejected rather than treated as evidence.
+
+## Preview build: BLOCKED
+
+The Vercel Create Deployment dialog could not resolve the dedicated branch because it returned `GitHub API rate limit exceeded. Please retry after a few minutes.` The Create Preview Deployment button remained disabled. After a cooldown of several minutes, resolving the exact immutable integration SHA returned the same error. Both forms were cancelled; no manual preview build was submitted.
+
+A successful fresh preview build and revision check remain required before maintenance. The configured ignored-build command can cancel documentation-only revisions; when deployment becomes available, explicitly bypass that skip for the release build. No setting was changed to work around the limit. Automatic Git-triggered preview availability has not yet been confirmed.
+
+A later cooldown check successfully resolved the exact integration SHA to `codex/postgresql-migration` in Preview and enabled creation. One preview submission then returned `There is no GitHub account connected to this Vercel account.` No deployment was created. The dialog was cancelled; no account connection, OAuth permission, authentication or security setting was changed. Connecting the intended GitHub account requires the user's manual action before the preview gate can continue.
+
+The coordinated writer inventory additionally identifies a second live Spring backend in Oregon, `srv-d792pgruibrs73bedc6g` (`https://jotdown-backend-8pz8.onrender.com`), sharing the same source MySQL database and cleanup scheduler. The approved cutover must stop both this service and the Singapore service before the final snapshot. After cutover, Oregon must remain suspended with its service and data retained. Neither service was suspended during this preflight.
+
+## Source and target observations
+
+A fresh read-only source metadata query again observed one other Daemon connection, no other same-account client session, no events in the observed default database, and zero visible active write/DDL commands. The earlier explicit two-schema event query found no events in `jotdown` or `defaultdb`. The global event scheduler remains ON. These bounded observations do not prove idle or reconnecting external consumers are stopped.
+
+A fresh TLS-verified target connection succeeded against PostgreSQL 18.7 using the current private URI and CA. It observed maximum connections 20, two client sessions, an empty default public schema, and database-creation capability. A further read-only inventory measured 44,249,531 bytes across connectable databases and confirmed the proposed unique production database name absent. No target database was created. The free provider plan observation remains the earlier dashboard evidence; logical database sizes alone do not remeasure total service disk usage.
+
+## Remaining production gates
+
+- Verify a fresh preview build from the exact reviewed integration revision; verify the backend production profile and current complete deployment/writer inventory.
+- Confirm the maintenance trigger with the coordinating operator, then stop every writer/DDL source and record identities/timestamps. No maintenance was started during preflight.
+- Create a new final snapshot; verify local/private Drive copies, restore in fresh isolated resources, migrate into a new empty target, and reconcile every table/value/key/sequence from that final snapshot.
+- While writers remain stopped, configure the reviewed backend revision, target connection and `DB_SSL_ROOT_CERT=/etc/secrets/ca.pem`, retaining TLS hostname verification and all unrelated integration values.
+- Verify startup/Flyway/Hibernate and controlled production business, offline/conflict and realtime flows; promote the matching frontend only within the coordinated cutover.
+- Preserve all PostgreSQL writes in the delta journal before any rollback decision. Do not reset browser storage or unacknowledged queues.
+- Present the AC01-AC18 production evidence for explicit user acceptance (AC19). No backup cleanup (AC20) before acceptance.
+
+## Verification limits
+
+Executed checks were dedicated-branch publication/readback, authenticated dashboard observations, the non-sensitive Drive upload/download comparison, private frontend environment comparisons and read-only database metadata queries. No tests/build/lint were rerun for this evidence-only change. Production smoke/E2E, final backup/restore/import/reconciliation and acceptance are NOT RUN.
+
+## Authentication recheck after user connection
+
+After the user reported completing the account connection, a fresh read of Vercel Account Settings â†’ Authentication showed GitHub `DinhPhucoder` as a sign-in method, recently used. The account avatar was `maildungdecode-4955`, matching the Hobby project scope. This confirms the account connection is visible; the earlier conclusion that the user still needs to connect it is superseded.
+
+In the same Chrome window, Create Deployment resolved immutable `aa02dba435012f8382e8081920c54e18a829ceb9` to `codex/postgresql-migration`, Preview. Submitting it still returned `There is no GitHub account connected to this Vercel account.` A full page reload followed by one bounded repeat of exact-SHA resolution/submission returned the same error. Both dialogs were cancelled. No preview deployment was created or built; no production setting changed. The project Connect page also listed `jot-down-github`, updated Dec 13, but this connector listing does not establish that deployment's Git credential path works.
+
+The contradictory account/deployment state is a current Vercel integration blocker with no verified root cause. No OAuth, reconnect/disconnect, permission/security change, or account sign-out was automated. No writer was stopped; the maintenance gate remains blocked. Neither a successful build nor source-bundle verification can be claimed. The separate Meet window was untouched.
+
+Read-only Git settings inspection confirmed `DinhPhucoder/JotDown` as Connected Git Repository (Apr 5), and explicitly showed no deploy hooks. Thus no pre-existing hook provides an alternate trigger. The reviewed commit's author/committer email matches an email listed on this Vercel account; this bounded comparison does not prove GitHub's author association. No commit attribution was changed.
+
+Official [collaboration troubleshooting](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) and [Git access troubleshooting](https://vercel.com/docs/errors/error-list) distinguish the account login connection, connected repository and GitHub App repository permissions. These docs do not establish the root cause of the observed contradictory error. The public [Vercel status](https://www.vercel-status.com/) and [GitHub status](https://www.githubstatus.com/) pages reported all systems operational when checked; account-specific integration failures remain possible. No existing deploy hook, authenticated CLI fallback, or successful deployment was verified. A [December 9 community report](https://community.vercel.com/t/vercel-github-integration-not-triggering-deployments-github-api-rate-limit-exceeded/1000000794) describes similar rate-limit/absent-deployment symptoms, without a confirmed resolution; it is supporting context only.
+
+
+## Direct CLI preview: PASS
+
+The user authorized direct Vercel CLI deployment after the Git integration errors. Official `vercel@69.1.0` ran ephemerally outside the repository, without adding a project dependency or changing a package lock. The user manually approved its device authentication. A fresh authenticated identity/project check matched the existing account and `jot-down` project, with root `frontend`, Node 24, Vite and output `dist`.
+
+An immutable Git archive of reviewed `aa02dba435012f8382e8081920c54e18a829ceb9` supplied the upload. All 86 frontend files matched that archive byte for byte; the dry-run's 243 uploaded files were tracked archive content. Private environment and CLI settings files were excluded. Pulled Preview API origin, debug flag, Pusher key and cluster all matched the verified existing configuration. No cloud environment value changed.
+
+One forced uncached Preview deployment completed successfully: `dpl_7oWMy5WgCLmSZtDD3LfJotpMsuEb`, [immutable preview](https://jot-down-9ua0xqq2v-maildungdecode-4955s-projects.vercel.app). Build logs record Vite 8.0.9, 2,550 transformed modules and completion at 2026-12-12 18:04:23 UTC. Existing chunk-size/dynamic-import warnings did not fail the build.
+
+Existing Vercel Authentication protection remained enabled. Isolated Playwright was redirected to Vercel login; this is not an application failure. The already authenticated desktop Chrome session loaded the exact preview landing and login route without entering application credentials. Served HTML referenced `index-q8JddAyt.js`, `chunk-BNv3lrIs.js` and `index-CLPNDwbJ.css`, matching the build log, and explicitly identified the same deployment ID. This establishes preview source/build/render evidence; production business checks remain pending.
+
+This supersedes the preview blocker above. Production remains unchanged. Maintenance, final snapshot, target import and production promotion have not begun; both writers and all backups remain retained pending the coordinated cutover and later AC19 acceptance.
+
+
+## First maintenance attempt: stopped before snapshot
+
+After the coordinator's go, Singapore suspension was accepted and `Suspended by you` was observed. The supplied second writer's service URL then returned `Service not found`. A fresh authenticated inventory showed only one workspace, Singapore as its sole ungrouped service, and an empty Production environment in the existing `jotdown` project. The Oregon identity could therefore neither be verified nor stopped.
+
+The attempt stopped before creating a final snapshot, stop receipt, target database or import. To bound downtime, Singapore was resumed with its original MySQL environment and revision; the dashboard explicitly reported `has been resumed`. Its resumed application began startup at 2026-12-12 18:12:22 UTC with the existing production profile. Two 55-second health requests timed out during cold startup. The application then logged successful startup at 18:15:20 UTC (189.51 seconds); fresh `/up` and `/api/ping` requests both returned 200, with the latter reporting database connected. Original MySQL availability was restored.
+
+Fresh read-only MySQL metadata observed one Daemon, no other client session, no active write/DDL command and no scoped event. This point-in-time absence does not replace the missing writer identity/stop evidence. All source data, backups and deployment settings remain preserved. A second maintenance attempt requires resolving that inventory discrepancy first.
