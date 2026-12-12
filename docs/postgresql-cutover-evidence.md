@@ -1,6 +1,6 @@
-# Ticket11 production cutover preflight
+# Ticket11 production cutover evidence
 
-Observed 2026-12-13 (Asia/Saigon). **PARTIAL â€” DO NOT CUT OVER**. Production remains on MySQL; no service suspension, production environment update, database creation/import, final snapshot or production promotion has occurred.
+Observed 2026-12-13 (Asia/Saigon). **PARTIAL — MAINTENANCE ACTIVE**. The final stopped-writer snapshot, two-copy download/hash verification, isolated restore and complete PostgreSQL import/reconciliation passed. Singapore remains suspended with PostgreSQL environment and the dedicated reviewed branch saved; backend deployment, frontend production promotion and production business smoke are pending. The sections below retain the chronological evidence and superseded preflight blockers.
 
 ## Reviewed release reference
 
@@ -85,3 +85,23 @@ After the coordinator's go, Singapore suspension was accepted and `Suspended by 
 The attempt stopped before creating a final snapshot, stop receipt, target database or import. To bound downtime, Singapore was resumed with its original MySQL environment and revision; the dashboard explicitly reported `has been resumed`. Its resumed application began startup at 2026-12-12 18:12:22 UTC with the existing production profile. Two 55-second health requests timed out during cold startup. The application then logged successful startup at 18:15:20 UTC (189.51 seconds); fresh `/up` and `/api/ping` requests both returned 200, with the latter reporting database connected. Original MySQL availability was restored.
 
 Fresh read-only MySQL metadata observed one Daemon, no other client session, no active write/DDL command and no scoped event. This point-in-time absence does not replace the missing writer identity/stop evidence. All source data, backups and deployment settings remain preserved. A second maintenance attempt requires resolving that inventory discrepancy first.
+
+## Final stopped-writer snapshot and production target: PASS
+
+The user explicitly confirmed that they had deleted the Oregon backend and that Singapore is the sole remaining backend. This supersedes the earlier instruction to retain Oregon suspended and resolves the missing-service inventory discrepancy; the migration operator did not delete it. The user authorized continuing on the dedicated migration branch, without merging `main` or `master`, and retaining backups until explicit AC19 acceptance.
+
+On the second maintenance attempt, Singapore suspension returned `JotDown has been suspended`; a fresh dashboard read showed `Suspended by you`. After suspension, source metadata showed only the event-scheduler Daemon, zero other client sessions, no events in `jotdown` or `defaultdb`, and zero visible active write/DDL commands. A new operator stop receipt covers the sole remaining backend, API/sync/cleanup scheduler, external-consumer inventory and DDL prohibition. This is bounded operator and metadata evidence, not a database-level access revocation.
+
+The final snapshot ran from 2026-12-12 18:23:45 UTC to 18:25:07 UTC after the stop receipt. It contains all 17 tables and 222 rows, four triggers and 21 routines; its 164,967-byte dump SHA-256 is `ab53dc5a64d651f212816fee806c20d2d32e5d8bdc094e657fe3eb97aec019c5`. These counts came from the new snapshot rather than the old rehearsal. A distinct final MySQL container/volume restored the complete snapshot and passed table/count/object-name inventory. Retained rehearsal resources were not overwritten or deleted.
+
+The Drive connector could not access the already browser-owned folder (404), so the authenticated native Drive session uploaded exactly `snapshot.sql` and `manifest.json` once each. The UI confirmed two completed uploads. Both were downloaded again; complete byte sizes and SHA-256 values matched their local originals. A fresh sharing dialog showed a single owner and Restricted general access. Both copies, downloaded verification copies, older backups and the probe remain retained privately.
+
+A fresh target query confirmed `jotdown_production_20261213` absent before creation. That new database was then created without overwriting any existing database. The first operator Flyway invocation used an incorrect filesystem path and created only an empty history; correcting the path to the reviewed `db/postgresql` applied all 11 migrations successfully without baseline or repair. Readback showed versions 1 through 11 successful. Import from the same frozen isolated final restore passed all 17 tables, every logical column/value/key and all sequence checks. A separate full validation also passed. The final snapshot's 353 comparison pairs had zero collation mismatches. Target observations were PostgreSQL 18.7, TLS 1.3 with hostname/CA verification, production database 9,754,303 bytes and two client sessions against the 20-connection ceiling.
+
+## Production configuration saved; deployment pending
+
+While Singapore remained suspended, the existing five database fields were aligned with the rotated PostgreSQL target and new production database; `DB_SSL_ROOT_CERT=/etc/secrets/ca.pem` was added. A private comparison verified all six values before Save. The existing CA and unrelated integration variables were retained. The branch was separately saved as `codex/postgresql-migration`; remote readback still resolves it to exact reviewed `aa02dba435012f8382e8081920c54e18a829ceb9`. No main/master merge occurred.
+
+An initial native `set_value` operation did not persist React values and revealed original fields; subsequent grounded click/select/type operations and private comparisons corrected the prepared values before saving. An inadvertent screenshot exposed the original source password in tool output. The coordinating operator was informed; it was not written to Git or an application log. Source credential rotation must be handled manually after the rollback window; no credential reset was automated.
+
+The deployment list still showed the original `9f8e089` deployment, with no new build queued. A Resume attempt was rejected because the native window had become minimized; subsequent activation reported user input, and a fresh read still reported minimized. No Resume was accepted at this checkpoint. Singapore remains suspended, the final PostgreSQL target is populated and validated, and frontend promotion/production smoke remain pending. Do not infer production success from these completed backup/import gates.
