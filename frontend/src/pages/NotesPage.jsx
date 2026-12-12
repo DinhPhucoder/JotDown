@@ -38,6 +38,7 @@ import {
 import {
   getOfflineAttachments,
   removeOfflineAttachmentById,
+  remapOfflineAttachmentsNoteId,
 } from '../features/notes/services/offlineAttachmentStore';
 import {
   createLabel,
@@ -540,6 +541,7 @@ function NotesPage() {
 
         // Các action hợp lệ cho note sync/push endpoint
         const VALID_NOTE_ACTIONS = new Set(['CREATE', 'UPDATE', 'DELETE', 'ATTACHMENT_ADD', 'ATTACHMENT_REMOVE']);
+        let hasCreatedNotes = false;
 
         if (queuedChanges.length > 0) {
           const changes = queuedChanges
@@ -554,6 +556,19 @@ function NotesPage() {
             }]);
 
             if (syncResult.successCount === 1) {
+              if (String(entry.action).toUpperCase() === 'CREATE') {
+                const created = syncResult.created.find((item) =>
+                  String(item.entity_id) === String(entry.entity_id) && isServerBackedId(item.server_id),
+                );
+                if (!created) continue;
+                await remapOfflineAttachmentsNoteId(entry.entity_id, created.server_id);
+                hasCreatedNotes = true;
+                if (!isCancelled) {
+                  setNotes((currentNotes) => currentNotes.map((note) =>
+                    String(note.id) === String(entry.entity_id) ? { ...note, id: String(created.server_id) } : note,
+                  ));
+                }
+              }
               await removeQueuedSyncChanges([entry.id]);
             }
 
@@ -588,6 +603,8 @@ function NotesPage() {
             }
           }
         }
+
+        if (hasCreatedNotes) await syncOfflineAttachments();
 
         const since = await getLastSyncCursor();
         const pulled = await pullSyncChanges(since);

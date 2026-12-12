@@ -64,6 +64,37 @@ class PostgresqlSyncTests {
     }
 
     @Test
+    void offlineCreateAcknowledgesItsLocalIdWithARetrievableServerNote() throws Exception {
+        String owner=login(1);
+        String localId="5c9b6c49-1777-4013-abb1-48d3de2c2446";
+        JsonNode result=push(owner,"[{\"action\":\"CREATE\",\"entity_id\":\""+localId+"\",\"payload\":{\"title\":\"Offline image note\",\"label_names\":[\"Offline label\"]}}]");
+        assertThat(result.path("success_count").asInt()).isEqualTo(1);
+        assertThat(result.path("created")).hasSize(1);
+        JsonNode created=result.path("created").get(0);
+        assertThat(created.path("entity_id").asText()).isEqualTo(localId);
+        long serverId=created.path("server_id").asLong();
+        assertThat(serverId).isPositive();
+        JsonNode saved=json.readTree(api.perform(get("/api/v1/notes/"+serverId).header("Authorization",owner))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(saved.path("title").asText()).isEqualTo("Offline image note");
+        assertThat(saved.path("labels").toString()).contains("Offline label");
+    }
+
+    @Test
+    void failedCreateHasNoAcknowledgementAndFollowingCreateKeepsItsOwnLocalId() throws Exception {
+        String owner=login(1);
+        String invalidTitle="x".repeat(256);
+        JsonNode result=push(owner,"[{\"action\":\"CREATE\",\"entity_id\":\"failed-local-id\",\"payload\":{\"title\":\""+invalidTitle+"\"}},{\"action\":\"CREATE\",\"entity_id\":\"committed-local-id\",\"payload\":{\"title\":\"Committed create\"}}]");
+        assertThat(result.path("success_count").asInt()).isEqualTo(1);
+        assertThat(result.path("failed_count").asInt()).isEqualTo(1);
+        assertThat(result.path("created")).hasSize(1);
+        assertThat(result.path("created").get(0).path("entity_id").asText()).isEqualTo("committed-local-id");
+        long serverId=result.path("created").get(0).path("server_id").asLong();
+        api.perform(get("/api/v1/notes/"+serverId).header("Authorization",owner))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("Committed create"));
+    }
+
+    @Test
     void realtimeUpdateContainsPersistedPinTimeAfterOfflineReplay() throws Exception {
         String owner=login(1);
         assertThat(push(owner,"[{\"action\":\"UPDATE\",\"entity_id\":820001,\"timestamp\":\"2025-01-01T00:00:00Z\",\"payload\":{\"version\":7,\"title\":\"Online\",\"is_pinned\":true}}]")
@@ -106,6 +137,7 @@ class PostgresqlSyncTests {
         JsonNode result=push(owner,"[{\"action\":\"UPDATE\",\"entity_id\":820001,\"payload\":{\"version\":7,\"title\":\""+invalidTitle+"\",\"label_names\":[\"Rollback label\"]}},{\"action\":\"CREATE\",\"payload\":{\"title\":\"After failure\",\"label_names\":[\"Committed label\"]}}]");
         assertThat(result.path("success_count").asInt()).isEqualTo(1);
         assertThat(result.path("failed_count").asInt()).isEqualTo(1);
+        assertThat(result.path("created")).isEmpty();
         assertThat(note(owner).path("title").asText()).isEqualTo("Before migration");
         assertThat(note(owner).path("version").asInt()).isEqualTo(7);
         JsonNode labels=json.readTree(api.perform(get("/api/v1/labels").header("Authorization",owner))
@@ -127,6 +159,7 @@ class PostgresqlSyncTests {
         JsonNode stale=push(owner,"[{\"action\":\"UPDATE\",\"entity_id\":820001,\"payload\":{\"version\":6,\"title\":\"Stale\"}}]");
         assertThat(stale.path("success_count").asInt()).isZero();
         assertThat(stale.path("failed_count").asInt()).isZero();
+        assertThat(stale.path("created")).isEmpty();
         assertThat(stale.path("conflicts").get(0).path("reason").asText()).isEqualTo("STALE_VERSION");
         assertThat(stale.path("conflicts").get(0).path("server_note").path("version").asInt()).isEqualTo(7);
         assertThat(push(owner,"[{\"action\":\"UPDATE\",\"entity_id\":820001,\"payload\":{\"version\":7,\"title\":\"Replayed\"}}]").path("success_count").asInt()).isEqualTo(1);

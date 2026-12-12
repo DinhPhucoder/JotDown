@@ -59,7 +59,7 @@ public class SyncApplyService {
     // ─────────────────────────────────────────────────────
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void applyCreate(User currentUser, Map<String, Object> payload, String timestamp) {
+    public Long applyCreate(User currentUser, Map<String, Object> payload, String timestamp) {
         LocalDateTime parsedTime = parseTimestamp(timestamp);
 
         Note note = new Note();
@@ -84,6 +84,7 @@ public class SyncApplyService {
             List<String> labelNames = (List<String>) payload.get("label_names");
             syncNoteLabels(note, currentUser, labelNames);
         }
+        return note.getId();
     }
 
     // ─────────────────────────────────────────────────────
