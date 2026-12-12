@@ -43,11 +43,13 @@ public class SyncService {
         int successCount = 0;
         int failedCount = 0;
         List<Map<String, Object>> conflicts = new ArrayList<>();
+        List<Map<String, Object>> created = new ArrayList<>();
 
         if (changes == null) {
             result.put("success_count", 0);
             result.put("failed_count", 0);
             result.put("conflicts", conflicts);
+            result.put("created", created);
             return result;
         }
 
@@ -91,7 +93,11 @@ public class SyncService {
 
             try {
                 if ("CREATE".equals(action)) {
-                    syncApplyService.applyCreate(currentUser, payload, timestamp);
+                    Long serverId = syncApplyService.applyCreate(currentUser, payload, timestamp);
+                    String localId = Optional.ofNullable(change.get("entity_id")).map(Object::toString).orElse("");
+                    if (!localId.isBlank()) {
+                        created.add(Map.of("entity_id", localId, "server_id", serverId));
+                    }
                     successCount++;
                     continue;
                 }
@@ -145,6 +151,7 @@ public class SyncService {
         result.put("success_count", successCount);
         result.put("failed_count", failedCount);
         result.put("conflicts", conflicts);
+        result.put("created", created);
         return result;
     }
 
