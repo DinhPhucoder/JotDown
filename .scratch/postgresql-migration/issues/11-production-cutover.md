@@ -4,7 +4,7 @@
 
 **Blocked by:** 10 — Diễn tập migration toàn hệ thống trên target.
 
-**Status:** ready-for-agent
+**Status:** awaiting-user-acceptance — AC19 remains pending; AC20 must not start.
 
 **Spec coverage:** AC03–AC19 (production).
 

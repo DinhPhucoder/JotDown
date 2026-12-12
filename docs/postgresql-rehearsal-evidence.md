@@ -1,6 +1,6 @@
 # Ticket10: Aiven PostgreSQL rehearsal
 
-Status: **PARTIAL — DO NOT CUT OVER**. Direct rehearsal on 2026-12-11 (Asia/Saigon), integrated revision `d926786`; actual Pusher and Render settings refreshed on 2026-12-13. No source production writes, production deployment/cutover, backup deletion or paid-plan change. Actual Pusher transport now passes; remaining deployment, frontend-host, writer-inventory and final-snapshot gates are described in [the production gate refresh](postgresql-production-gates.md).
+Status: **HISTORICAL REHEARSAL RECORD**. The earlier direct rehearsal on 2026-12-11 (Asia/Saigon) was partial and its matrix must not be read as the current gate state. Current final-snapshot, target-import and production evidence is recorded in [the ticket11 cutover evidence](postgresql-cutover-evidence.md); AC19 user acceptance remains pending and AC20 cleanup has not started.
 
 ## Target isolation and schema
 

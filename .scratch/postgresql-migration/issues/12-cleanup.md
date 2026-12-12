@@ -4,7 +4,7 @@
 
 **Blocked by:** 11 — Chuyển backend production sang PostgreSQL và nghiệm thu.
 
-**Status:** ready-for-agent
+**Status:** waiting-for-AC19 — not started; retain all backups and rehearsal resources.
 
 **Spec coverage:** AC20.
 

@@ -4,7 +4,7 @@
 
 **Blocked by:** 08 — Đồng bộ offline và realtime qua các luồng đã chuyển; 09 — Chuyển đủ snapshot và dữ liệu Laravel lưu trữ.
 
-**Status:** ready-for-agent
+**Status:** complete — current final-gate evidence is recorded in `docs/postgresql-cutover-evidence.md`; the earlier rehearsal matrix remains historical and bounded.
 
 **Spec coverage:** AC01–AC18 (diễn tập).
 

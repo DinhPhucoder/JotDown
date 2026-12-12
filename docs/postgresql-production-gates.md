@@ -1,6 +1,6 @@
 # Ticket10 production gate refresh
 
-Observed 2026-12-13 (Asia/Saigon). **PARTIAL — DO NOT CUT OVER** applies to overall readiness. No production data writes, deployment, branch change, credential reset, paid-plan change or backup deletion occurred.
+Observed 2026-12-13 (Asia/Saigon). **HISTORICAL PRE-CUTOVER INVENTORY** — the earlier `PARTIAL — DO NOT CUT OVER` state is superseded by the final production evidence in [the ticket11 cutover record](postgresql-cutover-evidence.md). Retain this document's bounded observations and limits; AC19 user acceptance remains pending and AC20 cleanup has not started.
 
 ## Actual realtime: PASS
 
