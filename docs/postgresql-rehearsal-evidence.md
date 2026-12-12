@@ -1,6 +1,6 @@
 # Ticket10: Aiven PostgreSQL rehearsal
 
-Status: **PARTIAL — DO NOT CUT OVER**. Direct rehearsal on 2026-12-11 (Asia/Saigon), integrated revision `d926786`. No source production writes, production deployment/cutover, backup deletion or paid-plan change. Actual Pusher transport, current Render configuration/writer inventory and credential rotation remain blocking gates.
+Status: **PARTIAL — DO NOT CUT OVER**. Direct rehearsal on 2026-12-11 (Asia/Saigon), integrated revision `d926786`; actual Pusher and Render settings refreshed on 2026-12-13. No source production writes, production deployment/cutover, backup deletion or paid-plan change. Actual Pusher transport now passes; remaining deployment, frontend-host, writer-inventory and final-snapshot gates are described in [the production gate refresh](postgresql-production-gates.md).
 
 ## Target isolation and schema
 
@@ -77,7 +77,7 @@ PASS below means the stated rehearsal evidence, not production acceptance.
 | AC11 | PASS remote READ/EDIT/outsider/share/restore/revoke/self-share API/SQL suite |
 | AC12 | PASS remote protection/pin/version/timestamp/response-persisted suite |
 | AC13 | PASS all migrated image HEADs 5/5 and remote masking/permission/metadata suite; no real upload/delete |
-| AC14 | PARTIAL remote cursor/conflict/bulk/API tests and actual browser offline reconnect passed; actual Pusher transport/private-channel authentication BLOCKED |
+| AC14 | PASS rehearsal: remote cursor/conflict/bulk/API, actual browser offline reconnect and actual Pusher transport/private-channel authentication; see production gate refresh for transport scope |
 | AC15 | PASS remote physical/soft-delete/cascade/rollback SQL/API fixtures |
 | AC16 | PASS isolated databases and identifiable fixtures; exact browser/rollback fixture cleanup; remaining suite fixtures retained for pending gates, no real mail/production broadcasts |
 | AC17 | PARTIAL direct rights/TLS/ICU/connection/storage observations passed; current console quota/free plan confirmation and credential rotation pending |
@@ -87,9 +87,9 @@ PASS below means the stated rehearsal evidence, not production acceptance.
 
 ## Blocking gates
 
-1. Actual Pusher transport and private-channel authentication have no available private runtime configuration in the process/checkout. Browser errors explicitly confirm the missing key. Existing mocks/event payload tests cannot satisfy this gate.
-2. Render initially showed an authenticated Phú workspace and a JotDown Docker service in Singapore after the user's login. After session interruption that window no longer existed; a new tab in the currently available Phan(Đình) profile redirected to login. No service settings/environment, live deployed revision, external consumers, scheduler/writer shutdown or deployment permission was verified. No authentication, configuration change or deploy was automated.
-3. The target password exposed in an earlier diagnostic requires rotation before production. Retrieving/reusing an existing password does not rotate it. Rotation has not been confirmed; the operator must refresh private runtime configuration after the user's manual reset. No credential value is in this report or Git.
+1. Actual Pusher transport and private-channel authentication passed on 2026-12-13 with two isolated synthetic users, real TLS websockets and four received event types. The original missing-key browser observation above is historical; see the refresh for the separate mail-disabled share-create limitation.
+2. Render service settings, deployed revision and runtime key/secret-file inventory were read live on 2026-12-13. PostgreSQL CA delivery/path, exact frontend publication target and complete external writer inventory remain unresolved. No configuration change or deploy was performed.
+3. The target password exposed in an earlier diagnostic required rotation before production. Rotation is handled by the separate credential-verification checkpoint; this refresh used the current private URI successfully but does not independently prove how it was rotated. No credential value is in this report or Git.
 4. No final maintenance snapshot, production change, acceptance or cleanup may proceed while the above or any unexplained mismatch remains.
 
 ## Maintenance and rollback checklist
