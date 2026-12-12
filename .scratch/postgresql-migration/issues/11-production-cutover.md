@@ -4,7 +4,7 @@
 
 **Blocked by:** 10 — Diễn tập migration toàn hệ thống trên target.
 
-**Status:** awaiting-user-acceptance — AC19 remains pending; AC20 must not start.
+**Status:** user-authorized-with-recorded-limitations — the latest instruction explicitly authorizes cleanup and migration promotion to `master`; production release on `master` is pending the local cleanup decision. This is not a claim that all AC checks passed.
 
 **Spec coverage:** AC03–AC19 (production).
 
@@ -26,3 +26,6 @@ Sở hữu thao tác production và biên bản nghiệm thu; ticket chỉ hoàn
 
 Cung cấp bằng chứng kiểm thử, các gate chưa đạt và giới hạn. Không thêm endpoint, tính năng, dependency ngoài phương án đã duyệt hoặc thay đổi dữ liệu MySQL live để test.
 
+## Current authorization and evidence (2026-12-13)
+
+See `docs/postgresql-cleanup-local-evidence.md` for the later explicit user instruction, completed cleanup, local deletion blocker and preserved acceptance limitations. The old checklist above is historical scope; unchecked items do not become passes through authorization. No source MySQL or provider-managed backup was deleted.

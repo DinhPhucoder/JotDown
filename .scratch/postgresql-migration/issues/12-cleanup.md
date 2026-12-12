@@ -4,7 +4,7 @@
 
 **Blocked by:** 11 — Chuyển backend production sang PostgreSQL và nghiệm thu.
 
-**Status:** waiting-for-AC19 — not started; retain all backups and rehearsal resources.
+**Status:** partial — latest user authorization supersedes the earlier AC19 hold. Remote rehearsal databases, Docker task resources, controlled fixtures and Drive backups are removed; local file deletion is blocked by automatic approval review pending user action or revised scope.
 
 **Spec coverage:** AC20.
 
@@ -25,3 +25,6 @@ Sở hữu dọn backup migration và bản sao tạm; điều kiện nghiệm t
 
 Cung cấp bằng chứng kiểm thử, các gate chưa đạt và giới hạn. Không thêm endpoint, tính năng, dependency ngoài phương án đã duyệt hoặc thay đổi dữ liệu MySQL live để test.
 
+## Current authorization and evidence (2026-12-13)
+
+See `docs/postgresql-cleanup-local-evidence.md` for the later explicit user instruction, completed cleanup, local deletion blocker and preserved acceptance limitations. The old checklist above is historical scope; unchecked items do not become passes through authorization. No source MySQL or provider-managed backup was deleted.
