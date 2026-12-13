@@ -4,7 +4,7 @@
 
 **Blocked by:** 10 — Diễn tập migration toàn hệ thống trên target.
 
-**Status:** user-authorized-with-recorded-limitations — the latest instruction explicitly authorizes cleanup and migration promotion to `master`; production release on `master` is pending the local cleanup decision. This is not a claim that all AC checks passed.
+**Status:** user-authorized-with-recorded-limitations — the latest instruction explicitly authorizes cleanup and migration promotion to `master`; cleanup is verified complete and production release on `master` is authorized, pending execution. This is not a claim that all AC checks passed.
 
 **Spec coverage:** AC03–AC19 (production).
 

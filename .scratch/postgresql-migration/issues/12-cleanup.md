@@ -4,7 +4,7 @@
 
 **Blocked by:** 11 — Chuyển backend production sang PostgreSQL và nghiệm thu.
 
-**Status:** partial — latest user authorization supersedes the earlier AC19 hold. Remote rehearsal databases, Docker task resources, controlled fixtures and Drive backups are removed; local file deletion is blocked by automatic approval review pending user action or revised scope.
+**Status:** complete — latest user authorization supersedes the earlier AC19 hold. Remote rehearsal databases, Docker task resources, controlled fixtures and Drive backups are removed. The user executed the local cleanup script; receipt and independent inventory checks confirm 871 files and 199 directories removed, zero remaining, with protected production resources preserved.
 
 **Spec coverage:** AC20.
 
