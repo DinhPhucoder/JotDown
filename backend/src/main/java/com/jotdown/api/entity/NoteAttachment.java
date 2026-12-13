@@ -47,7 +47,7 @@ public class NoteAttachment {
     private String fileUrl;
 
     @Column(name = "attachment_kind")
-    @JdbcTypeCode(SqlTypes.CHAR)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     private String attachmentKind = "IMAGE";
 
     @Column(name = "original_name")
@@ -58,7 +58,7 @@ public class NoteAttachment {
 
     /** File size in bytes */
     @Column(name = "file_size")
-    @JdbcTypeCode(SqlTypes.INTEGER)
+    @JdbcTypeCode(SqlTypes.BIGINT)
     private Long fileSize;
 
     @Column(name = "created_at", updatable = false)

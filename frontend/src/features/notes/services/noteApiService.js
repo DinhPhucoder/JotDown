@@ -222,6 +222,7 @@ export async function pushSyncChanges(changes) {
     successCount: Number(data?.success_count || 0),
     failedCount: Number(data?.failed_count || 0),
     conflicts: Array.isArray(data?.conflicts) ? data.conflicts : [],
+    created: Array.isArray(data?.created) ? data.created : [],
   };
 }
 

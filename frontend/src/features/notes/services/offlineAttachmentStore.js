@@ -56,3 +56,16 @@ export async function removeOfflineAttachmentById(id) {
     store.delete(String(id));
   });
 }
+
+export async function remapOfflineAttachmentsNoteId(localNoteId, serverNoteId) {
+  await withStore('readwrite', (store, _resolve, reject) => {
+    const request = store.index('by_note_id').openCursor(String(localNoteId));
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      cursor.update({ ...cursor.value, note_id: String(serverNoteId) });
+      cursor.continue();
+    };
+    request.onerror = () => reject(request.error || new Error('Failed to remap offline attachments'));
+  });
+}

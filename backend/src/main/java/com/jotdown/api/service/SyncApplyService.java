@@ -3,6 +3,7 @@ package com.jotdown.api.service;
 import com.jotdown.api.dto.response.NoteResponse;
 import com.jotdown.api.entity.*;
 import com.jotdown.api.repository.*;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,7 @@ public class SyncApplyService {
     private final NoteService noteService;
     private final PusherService pusherService;
     private final CloudinaryService cloudinaryService;
+    private final EntityManager entityManager;
 
     // ─────────────────────────────────────────────────────
     // Audit: Save sync queue entry (isolated transaction)
@@ -57,7 +59,7 @@ public class SyncApplyService {
     // ─────────────────────────────────────────────────────
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void applyCreate(User currentUser, Map<String, Object> payload, String timestamp) {
+    public Long applyCreate(User currentUser, Map<String, Object> payload, String timestamp) {
         LocalDateTime parsedTime = parseTimestamp(timestamp);
 
         Note note = new Note();
@@ -82,6 +84,7 @@ public class SyncApplyService {
             List<String> labelNames = (List<String>) payload.get("label_names");
             syncNoteLabels(note, currentUser, labelNames);
         }
+        return note.getId();
     }
 
     // ─────────────────────────────────────────────────────
@@ -139,6 +142,8 @@ public class SyncApplyService {
             syncNoteLabels(note, currentUser, labelNames);
         }
 
+        noteRepository.flush();
+        entityManager.refresh(note);
         NoteResponse noteResponse = noteService.convertToNoteResponse(note, currentUser.getId(), true);
         pusherService.broadcastNoteUpdated(noteResponse, currentUser.getId().toString());
 
@@ -212,11 +217,14 @@ public class SyncApplyService {
         attachment.setOriginalName(originalName);
         attachment.setFileType(cloudinaryService.normalizeFileType(fileType));
         attachment.setFileSize(fileSize);
-        noteAttachmentRepository.save(attachment);
+        NoteAttachment savedAttachment = noteAttachmentRepository.save(attachment);
+        note.getAttachments().add(savedAttachment);
 
         note.setUpdatedAt(LocalDateTime.now());
         noteRepository.save(note);
 
+        noteRepository.flush();
+        entityManager.refresh(note);
         NoteResponse noteResponse = noteService.convertToNoteResponse(note, currentUser.getId(), true);
         pusherService.broadcastNoteUpdated(noteResponse, currentUser.getId().toString());
 
@@ -262,6 +270,8 @@ public class SyncApplyService {
         note.setUpdatedAt(LocalDateTime.now());
         noteRepository.save(note);
 
+        noteRepository.flush();
+        entityManager.refresh(note);
         NoteResponse noteResponse = noteService.convertToNoteResponse(note, currentUser.getId(), true);
         pusherService.broadcastNoteUpdated(noteResponse, currentUser.getId().toString());
 
